@@ -68,6 +68,29 @@ pnpm codegen
 The generated file is committed so a fresh checkout can type-check and build
 without contacting the AniList schema endpoint.
 
+## Vercel caching and performance
+
+The homepage and prebuilt seasons include the anime grid in their cached HTML.
+The homepage evaluates the current date inside `use cache`, so revalidation can
+advance the season without a redirect or proxy. Builds only prebuild the current
+year to limit AniList requests; other years are generated on demand.
+
+The `seasonalAnime` cache profile checks for new data after 60 seconds. Its long
+expiration keeps idle visits eligible for stale-while-revalidate: the first visit
+after inactivity can see old data while a background refresh runs. Revalidation
+is request-driven, not a scheduled job or a freshness guarantee. Open tabs keep
+their current episode data until navigation or reload; countdowns tick locally.
+
+AniList results use `use cache: remote` so Vercel instances can share data between
+the homepage and season routes. Rendered components use `use cache`. Cover images
+below the first row load lazily, and countdowns receive only episode timestamps.
+
+Verify performance against a production deployment, not `next dev`. Inspect
+`x-vercel-cache` (`HIT` or `STALE`) and `age` on the HTML response, and compare
+browser network requests with caching enabled. A first-ever visit to an unbuilt
+season still needs to fetch AniList data. Local production tests cannot measure
+Vercel's distributed cache or function cold starts.
+
 ## Data and attribution
 
 Anime metadata and images come from AniList. This project is not affiliated

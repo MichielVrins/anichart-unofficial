@@ -1,5 +1,4 @@
-"use cache";
-
+import { cacheLife } from "next/cache";
 import {
   GetSeasonalAnimeDocument,
   type GetSeasonalAnimeQuery,
@@ -32,6 +31,9 @@ const fetchAllPages = async (variables: GetSeasonalAnimeQueryVariables) => {
 export const fetchSeasonalAnime = async (
   variables: GetSeasonalAnimeQueryVariables,
 ) => {
+  "use cache: remote";
+  cacheLife("seasonalAnime");
+
   return (await fetchAllPages(variables)).sort(
     (a, b) => (b.popularity ?? 0) - (a.popularity ?? 0),
   );

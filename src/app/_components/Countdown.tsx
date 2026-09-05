@@ -2,12 +2,12 @@
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useEffect, useState } from "react";
-import { MediaStatus, type MediaFragment } from "~/generated/graphql";
-import { getUpcomingAiringEpisodes } from "~/lib/anime/episodes";
 
 dayjs.extend(duration);
 
-export const Countdown: React.FC<{ media: MediaFragment }> = ({ media }) => {
+export const Countdown: React.FC<{
+  episodes: { episode: number; airingAt: number }[];
+}> = ({ episodes }) => {
   // https://nextjs.org/docs/messages/next-prerender-current-time#reactive-use-case
   const [currentTime, setTime] = useState(0);
   useEffect(() => {
@@ -20,13 +20,8 @@ export const Countdown: React.FC<{ media: MediaFragment }> = ({ media }) => {
       window.clearInterval(interval);
     };
   }, []);
-  if (
-    media.status !== MediaStatus.Releasing &&
-    media.status !== MediaStatus.NotYetReleased
-  )
-    return null;
   if (currentTime === 0) return null;
-  const upcomingEpisodes = getUpcomingAiringEpisodes(media).filter(
+  const upcomingEpisodes = episodes.filter(
     ({ airingAt }) => airingAt > currentTime,
   );
   if (upcomingEpisodes.length === 0) return null;

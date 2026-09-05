@@ -4,10 +4,16 @@ import { RatingBadge } from "./RatingBadge";
 import { Card } from "~/components/ui/card";
 import parse from "html-react-parser";
 import { Countdown } from "./Countdown";
-import { getEpisodeSummary } from "~/lib/anime/episodes";
+import {
+  getEpisodeSummary,
+  getUpcomingAiringEpisodes,
+} from "~/lib/anime/episodes";
 import { WatchLabelButton } from "./WatchLabelButton";
 
-export const NewAnimeCard: React.FC<{ media: MediaFragment }> = ({ media }) => {
+export const NewAnimeCard: React.FC<{
+  media: MediaFragment;
+  priority?: boolean;
+}> = ({ media, priority = false }) => {
   const { statusLabel, episodesText, hasUpcomingEpisode } =
     getEpisodeSummary(media);
   const coverImage = media.coverImage?.large;
@@ -26,6 +32,9 @@ export const NewAnimeCard: React.FC<{ media: MediaFragment }> = ({ media }) => {
             height={247}
             alt={`Cover image for ${media.title?.romaji ?? "anime"}`}
             src={coverImage}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
             className="h-[193px] w-[135px] object-cover sm:h-[247px] sm:w-[175px]"
           />
         ) : null}
@@ -59,7 +68,7 @@ export const NewAnimeCard: React.FC<{ media: MediaFragment }> = ({ media }) => {
           </div>
           {hasUpcomingEpisode ? (
             <div className="text-sm">
-              <Countdown media={media} />
+              <Countdown episodes={getUpcomingAiringEpisodes(media)} />
             </div>
           ) : null}
           <div className="flex items-center gap-2 text-sm">

@@ -16,6 +16,14 @@ const config = {
     ],
   },
   cacheComponents: true,
+  cacheLife: {
+    seasonalAnime: {
+      stale: 60,
+      revalidate: 60,
+      // Keep idle visits on the stale-while-revalidate path.
+      expire: 60 * 60 * 24 * 365,
+    },
+  },
   reactStrictMode: true,
 };
 

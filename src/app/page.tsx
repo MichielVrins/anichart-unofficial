@@ -1,12 +1,16 @@
+import { cacheLife } from "next/cache";
 import { AsyncAnimeList } from "~/app/_components/AnimeList";
 import { SeasonView } from "~/app/_components/SeasonView";
 import { getCurrentAnimeSeason } from "~/lib/seasons";
 
-const buildDate = new Date();
-const year = buildDate.getFullYear();
-const season = getCurrentAnimeSeason(buildDate);
+export default async function Home() {
+  "use cache";
+  cacheLife("seasonalAnime");
 
-export default function Home() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const season = getCurrentAnimeSeason(date);
+
   return (
     <SeasonView year={year.toString()} season={season}>
       <main className="flex min-h-screen flex-col items-center justify-center">

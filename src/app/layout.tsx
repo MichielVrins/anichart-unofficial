@@ -22,6 +22,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.className}`} suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://s4.anilist.co" />
+      </head>
       <body>
         <ThemeProvider
           attribute="class"

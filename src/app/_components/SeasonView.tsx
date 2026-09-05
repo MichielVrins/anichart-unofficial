@@ -32,7 +32,7 @@ export function SeasonView({
     <>
       <Header {...selection} onNavigate={navigate} />
       <div
-        className={`transition-opacity ${isPending ? "opacity-45" : ""}`}
+        className={`transition-opacity ${isPending ? "opacity-50" : ""}`}
         aria-busy={isPending}
       >
         {children}
