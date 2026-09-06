@@ -120,7 +120,7 @@ export function ReleaseList() {
                 {refreshing
                   ? "Updating schedules..."
                   : error
-                    ? "Some schedules could not be refreshed. Showing available data."
+                    ? error
                     : `${missingAnime} anime could not be found on AniList.`}
               </p>
               {error && (

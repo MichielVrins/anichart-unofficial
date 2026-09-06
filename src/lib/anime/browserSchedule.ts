@@ -62,7 +62,9 @@ async function fetchBatch(ids: number[]) {
   }
   const delay = nextRequest - Date.now();
   if (delay > 2500)
-    throw new Error("AniList is temporarily unavailable. Try again shortly.");
+    throw new Error(
+      "Waiting before retrying AniList. Please try again shortly.",
+    );
   if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
   // Leave headroom under 30 requests/minute, including across tabs with Web Locks.
   deferRequests(Date.now() + 2500);
@@ -86,7 +88,18 @@ async function fetchBatch(ids: number[]) {
       deferRequests(
         Math.max(Date.now() + 60_000, Number.isFinite(retryAt) ? retryAt : 0),
       );
-      throw error;
+      const status =
+        error instanceof ClientError ? error.response.status : null;
+      throw new Error(
+        status === 429
+          ? "AniList's request limit was reached. Please try again shortly."
+          : status
+            ? `AniList could not load the schedule (HTTP ${status}).`
+            : error instanceof Error && error.name === "TimeoutError"
+              ? "AniList took too long to respond. Please try again."
+              : "Could not connect to AniList. Check your connection and try again.",
+        { cause: error },
+      );
     });
   if (!Array.isArray(result.Page?.media)) {
     deferRequests(Date.now() + 60_000);

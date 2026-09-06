@@ -18,13 +18,17 @@ export function useWatchingAnime(watching: number[], ready: boolean) {
       dedupingInterval: FRESH_MS,
       focusThrottleInterval: FRESH_MS,
       errorRetryInterval: FRESH_MS,
-      errorRetryCount: 3,
     },
   );
   return {
     anime: data ?? [],
     refreshing: isValidating,
-    error: Boolean(error),
+    error:
+      error instanceof Error
+        ? error.message
+        : error
+          ? "The schedule could not be refreshed."
+          : null,
     refresh: () => {
       void mutate();
     },
