@@ -28,9 +28,9 @@ export const YearSelection = (props: {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-10 w-full max-w-[180px] items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+      <DropdownMenuTrigger className="flex h-10 w-full min-w-[68px] max-w-[180px] items-center justify-between rounded-md border border-input bg-background px-2 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 sm:px-3">
         <span>{props.year}</span>
-        <ChevronDown className="h-4 w-4 opacity-50" />
+        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="max-h-96 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto">
         {supportedYears.map((year) => (

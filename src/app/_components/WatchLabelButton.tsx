@@ -16,9 +16,9 @@ import {
   WATCH_STATUSES,
 } from "~/lib/anime/watchStatus";
 
-export const WatchLabelButton: React.FC<{ mediaId: number }> = ({
-  mediaId,
-}) => {
+export const WatchLabelButton: React.FC<{
+  mediaId: number;
+}> = ({ mediaId }) => {
   const { status, setStatus } = useWatchStatus(mediaId);
   const config = status ? getStatusConfig(status) : null;
 

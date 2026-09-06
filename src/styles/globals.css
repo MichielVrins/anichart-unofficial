@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+.site-header {
+  container: navigation / inline-size;
+}
+
+.site-header-actions {
+  display: none;
+}
+
+@container navigation (min-width: 48rem) {
+  .site-header-actions {
+    display: flex;
+  }
+
+  .site-header-overflow {
+    display: none;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

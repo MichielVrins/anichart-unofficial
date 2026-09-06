@@ -80,20 +80,38 @@ const CHANGE_EVENT = "watch-status-change";
 
 type StatusMap = Partial<Record<string, WatchStatus>>;
 
+let cachedRaw: string | null | undefined;
+let cachedMap: StatusMap = {};
 const readMap = (): StatusMap => {
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StatusMap) : {};
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return {};
+    return cachedMap;
   }
+  if (raw === cachedRaw) return cachedMap;
+  cachedRaw = raw;
+  try {
+    const value: unknown = raw ? JSON.parse(raw) : {};
+    cachedMap =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.entries(value).filter(([, status]) =>
+              WATCH_STATUSES.some((option) => option.value === status),
+            ),
+          )
+        : {};
+  } catch {
+    cachedMap = {};
+  }
+  return cachedMap;
 };
 
 const readStatus = (mediaId: number): WatchStatus | null =>
   readMap()[String(mediaId)] ?? null;
 
 const writeStatus = (mediaId: number, next: WatchStatus | null) => {
-  const map = readMap();
+  const map = { ...readMap() };
   const key = String(mediaId);
   if (next) {
     map[key] = next;
@@ -102,6 +120,9 @@ const writeStatus = (mediaId: number, next: WatchStatus | null) => {
   }
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
 };
+
+export const useWatchStatuses = () =>
+  useSyncExternalStore<StatusMap | null>(subscribe, readMap, () => null);
 
 const subscribe = (callback: () => void) => {
   window.addEventListener(CHANGE_EVENT, callback);

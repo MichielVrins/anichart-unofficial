@@ -277,6 +277,8 @@ export enum MediaRelation {
   Parent = "PARENT",
   /** Released before the relation */
   Prequel = "PREQUEL",
+  /** Version 3 only. The media is set in the same universe as another media */
+  SameUniverse = "SAME_UNIVERSE",
   /** Released after the relation */
   Sequel = "SEQUEL",
   /** A side story of the parent media */
@@ -803,6 +805,44 @@ export type MediaFragment = {
   } | null;
 };
 
+export type GetWatchingAnimeQueryVariables = Exact<{
+  ids?: InputMaybe<
+    | Array<InputMaybe<Scalars["Int"]["input"]>>
+    | InputMaybe<Scalars["Int"]["input"]>
+  >;
+}>;
+
+export type GetWatchingAnimeQuery = {
+  __typename?: "Query";
+  Page?: {
+    __typename?: "Page";
+    media?: Array<{
+      __typename?: "Media";
+      id: number;
+      status?: MediaStatus | null;
+      siteUrl?: string | null;
+      title?: { __typename?: "MediaTitle"; romaji?: string | null } | null;
+      coverImage?: {
+        __typename?: "MediaCoverImage";
+        large?: string | null;
+      } | null;
+      nextAiringEpisode?: {
+        __typename?: "AiringSchedule";
+        episode: number;
+        airingAt: number;
+      } | null;
+      airingSchedule?: {
+        __typename?: "AiringScheduleConnection";
+        nodes?: Array<{
+          __typename?: "AiringSchedule";
+          episode: number;
+          airingAt: number;
+        } | null> | null;
+      } | null;
+    } | null> | null;
+  } | null;
+};
+
 export const MediaFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -1191,4 +1231,172 @@ export const GetSeasonalAnimeDocument = {
 } as unknown as DocumentNode<
   GetSeasonalAnimeQuery,
   GetSeasonalAnimeQueryVariables
+>;
+export const GetWatchingAnimeDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "getWatchingAnime" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "ListType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "Page" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "page" },
+                value: { kind: "IntValue", value: "1" },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "perPage" },
+                value: { kind: "IntValue", value: "50" },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "media" },
+                  arguments: [
+                    {
+                      kind: "Argument",
+                      name: { kind: "Name", value: "id_in" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "ids" },
+                      },
+                    },
+                    {
+                      kind: "Argument",
+                      name: { kind: "Name", value: "type" },
+                      value: { kind: "EnumValue", value: "ANIME" },
+                    },
+                    {
+                      kind: "Argument",
+                      name: { kind: "Name", value: "isAdult" },
+                      value: { kind: "BooleanValue", value: false },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "title" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "romaji" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "status" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "siteUrl" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "coverImage" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "large" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "nextAiringEpisode" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "episode" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "airingAt" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "airingSchedule" },
+                        arguments: [
+                          {
+                            kind: "Argument",
+                            name: { kind: "Name", value: "notYetAired" },
+                            value: { kind: "BooleanValue", value: true },
+                          },
+                          {
+                            kind: "Argument",
+                            name: { kind: "Name", value: "perPage" },
+                            value: { kind: "IntValue", value: "2" },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "nodes" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "episode" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "airingAt" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetWatchingAnimeQuery,
+  GetWatchingAnimeQueryVariables
 >;

@@ -10,6 +10,7 @@ countdowns for upcoming episodes—including multi-episode premieres.
 - Browse anime by year and season
 - See upcoming episode countdowns that update in the browser
 - Detect closely scheduled multi-episode premieres
+- See Watching anime from any season in a release list grouped by local date
 - Switch between light, dark, and system themes
 - Generate fully typed GraphQL operations from the AniList schema
 
@@ -45,20 +46,21 @@ added later, document them in `.env.example` and validate them in `src/env.js`.
 
 ## Scripts
 
-| Command             | Purpose                                 |
-| ------------------- | --------------------------------------- |
-| `pnpm dev`          | Start the development server            |
-| `pnpm build`        | Create a production build               |
-| `pnpm start`        | Run the production server               |
-| `pnpm lint`         | Run ESLint                              |
-| `pnpm typecheck`    | Check TypeScript types                  |
-| `pnpm format`       | Format the repository with Prettier     |
-| `pnpm format:check` | Check formatting without changing files |
-| `pnpm codegen`      | Regenerate GraphQL types and operations |
+| Command             | Purpose                                                   |
+| ------------------- | --------------------------------------------------------- |
+| `pnpm dev`          | Start the development server                              |
+| `pnpm build`        | Create a production build                                 |
+| `pnpm start`        | Run the production server                                 |
+| `pnpm lint`         | Run ESLint                                                |
+| `pnpm typecheck`    | Check TypeScript types                                    |
+| `pnpm test`         | Test release ordering and data projection (Node.js 22.6+) |
+| `pnpm format`       | Format the repository with Prettier                       |
+| `pnpm format:check` | Check formatting without changing files                   |
+| `pnpm codegen`      | Regenerate GraphQL types and operations                   |
 
 ## GraphQL code generation
 
-GraphQL operations live in `src/graphql/seasonal.graphql`. After changing an
+GraphQL operations live in `src/graphql/*.graphql`. After changing an
 operation or fragment, regenerate `src/generated/graphql.ts`:
 
 ```bash
@@ -90,6 +92,38 @@ Verify performance against a production deployment, not `next dev`. Inspect
 browser network requests with caching enabled. A first-ever visit to an unbuilt
 season still needs to fetch AniList data. Local production tests cannot measure
 Vercel's distributed cache or function cold starts.
+
+## Watching schedule
+
+`/watching` is a static shell. The browser queries AniList directly for watched
+IDs, across all seasons, in batches of up to 50. Each query requests only titles,
+covers, statuses, URLs, and upcoming episode times. Existing ID-only labels work
+without migration. No personal schedule requests go through Vercel.
+
+Results are cached per anime in localStorage, fresh for 60 seconds and retained
+for up to seven days (at most 500 entries). Cached results display while stale
+entries refresh. Cache survives redeployments on the same origin, but is specific
+to the browser and does not transfer between preview URLs. Unavailable storage
+falls back to memory. Failed refreshes preserve the last successful results.
+
+SWR owns the request lifecycle: loading/error state, deduplication, visible-page
+polling, focus/reconnect refresh, and retries. The only schedule effect updates
+the local countdown clock; it does not fetch data or synchronize request state.
+
+Requests are serialized and spaced at least 2.5 seconds apart, with Web Locks
+coordinating tabs where supported. HTTP errors respect Retry-After with at least
+60 seconds of backoff. Other apps sharing the user's IP can still consume the
+upstream rate limit; this is not a dedicated quota.
+
+The view lists the upcoming episodes returned by `nextAiringEpisode` and the first
+two future `airingSchedule` entries, deduplicated and sorted by airtime. It is not
+a complete broadcast calendar. Times use the browser's time zone. Expired entries
+drop out locally, and the visible schedule refreshes every minute and on return
+after inactivity, fetching only stale or missing IDs. Shows without a future time
+remain under Awaiting schedule. Homepage countdown behavior is unchanged.
+
+Header actions move into a Radix menu when the header container becomes too narrow.
+CSS container queries handle this without a hydration-time layout measurement.
 
 ## Data and attribution
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MediaSeason } from "~/generated/graphql";
 import { ANIME_SEASONS } from "~/lib/seasons";
-import { ModeToggle } from "./ModeToggle";
+import { SiteHeader } from "./SiteHeader";
 import { YearSelection } from "./YearSelection";
 
 type Selection = {
@@ -15,8 +15,11 @@ export function Header(
   props: Selection & { onNavigate: (selection: Selection) => void },
 ) {
   return (
-    <header className="flex items-center justify-between border p-3 text-faded">
-      <nav className="flex w-full items-center gap-2" aria-label="Anime season">
+    <SiteHeader view="browse">
+      <nav
+        className="flex w-full max-w-[440px] items-center gap-1 sm:gap-2"
+        aria-label="Anime season"
+      >
         {ANIME_SEASONS.map((mediaSeason) => (
           <SeasonLink
             key={mediaSeason}
@@ -27,10 +30,8 @@ export function Header(
           />
         ))}
         <YearSelection {...props} />
-        <div className="grow" />
-        <ModeToggle />
       </nav>
-    </header>
+    </SiteHeader>
   );
 }
 
@@ -50,7 +51,7 @@ const SeasonLink = ({
 
   return (
     <Link
-      className={`h-[2em] border-primary text-sm capitalize md:text-base ${
+      className={`h-[2em] shrink-0 border-primary text-sm capitalize md:text-base ${
         isCurrent ? "border-b-2 font-semibold" : ""
       }`}
       href={href}
