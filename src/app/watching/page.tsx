@@ -6,9 +6,7 @@ export const metadata = { title: "Up next | AniChart-Unofficial" };
 export default function WatchingPage() {
   return (
     <>
-      <SiteHeader view="watching">
-        <span className="text-sm font-semibold">Watching</span>
-      </SiteHeader>
+      <SiteHeader />
       <ReleaseList />
     </>
   );

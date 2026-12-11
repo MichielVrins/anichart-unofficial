@@ -1,69 +1,18 @@
-import { MediaStatus, type MediaFragment } from "~/generated/graphql";
-
-type EpisodeContext = {
-  status?: MediaStatus;
-  totalEpisodes?: number;
-  currentEpisodes?: number;
-};
-
-type EpisodeRule = {
-  when: (context: EpisodeContext) => boolean;
-  text: (context: EpisodeContext) => string;
-};
+import type { MediaStatus, MediaFragment } from "~/generated/graphql";
 
 const STATUS_LABELS: Partial<Record<MediaStatus, string>> = {
-  [MediaStatus.Finished]: "Finished",
-  [MediaStatus.Releasing]: "Airing",
-  [MediaStatus.NotYetReleased]: "Upcoming",
-  [MediaStatus.Cancelled]: "Cancelled",
-  [MediaStatus.Hiatus]: "Hiatus",
+  FINISHED: "Finished",
+  RELEASING: "Airing",
+  NOT_YET_RELEASED: "Upcoming",
+  CANCELLED: "Cancelled",
+  HIATUS: "Hiatus",
 };
-
-const isNumber = (value: number | undefined): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
-const releasingRules: EpisodeRule[] = [
-  {
-    when: (context) =>
-      isNumber(context.currentEpisodes) && isNumber(context.totalEpisodes),
-    text: (context) => `${context.currentEpisodes} / ${context.totalEpisodes}`,
-  },
-  {
-    when: (context) =>
-      isNumber(context.currentEpisodes) && !isNumber(context.totalEpisodes),
-    text: (context) => `${context.currentEpisodes} / ?`,
-  },
-  {
-    when: (context) => isNumber(context.totalEpisodes),
-    text: (context) => `? / ${context.totalEpisodes}`,
-  },
-];
-
-const plannedRules: EpisodeRule[] = [
-  {
-    when: (context) => isNumber(context.totalEpisodes),
-    text: (context) => `${context.totalEpisodes} planned`,
-  },
-];
-
-const defaultRules: EpisodeRule[] = [
-  {
-    when: (context) => isNumber(context.totalEpisodes),
-    text: (context) => `${context.totalEpisodes}`,
-  },
-];
-
-const pickText = (
-  rules: EpisodeRule[],
-  context: EpisodeContext,
-  fallback = "TBA",
-) => rules.find((rule) => rule.when(context))?.text(context) ?? fallback;
 
 const getStatusLabel = (status?: MediaStatus | null) =>
   (status ? STATUS_LABELS[status] : undefined) ?? "Status Unknown";
 
 const canHaveUpcomingEpisode = (status?: MediaStatus) =>
-  status === MediaStatus.Releasing || status === MediaStatus.NotYetReleased;
+  status === "RELEASING" || status === "NOT_YET_RELEASED";
 
 const MULTI_EPISODE_PREMIERE_WINDOW_SECONDS = 2 * 60 * 60;
 
@@ -96,37 +45,22 @@ export const getUpcomingAiringEpisodes = (media: MediaFragment) => {
   );
 };
 
-const getUpcomingAiringEpisode = (media: MediaFragment) => {
-  return getUpcomingAiringEpisodes(media)[0];
-};
-
 export const getEpisodeSummary = (media: MediaFragment) => {
   const status = media.status ?? undefined;
-  const totalEpisodes = media.episodes ?? undefined;
-  const upcoming = getUpcomingAiringEpisode(media);
-  const nextEpisodeNumber = upcoming?.episode;
-  const currentEpisodes = nextEpisodeNumber ? nextEpisodeNumber - 1 : undefined;
+  const upcoming = canHaveUpcomingEpisode(status)
+    ? getUpcomingAiringEpisodes(media)
+    : [];
+  const total = media.episodes;
+  const next = upcoming[0]?.episode;
+  const aired = status === "RELEASING" && next ? next - 1 : null;
 
-  const context: EpisodeContext = {
-    status,
-    totalEpisodes,
-    currentEpisodes,
-  };
+  let episodesText = "";
+  if (total != null) {
+    const count = aired == null ? total : `${aired} / ${total}`;
+    episodesText = `${count} ${total === 1 ? "episode" : "episodes"}`;
+  } else if (aired != null) {
+    episodesText = `${aired} ${aired === 1 ? "episode" : "episodes"} aired`;
+  }
 
-  const episodesText = (() => {
-    switch (status) {
-      case MediaStatus.Releasing:
-        return pickText(releasingRules, context);
-      case MediaStatus.NotYetReleased:
-        return pickText(plannedRules, context);
-      default:
-        return pickText(defaultRules, context);
-    }
-  })();
-
-  return {
-    statusLabel: getStatusLabel(status),
-    episodesText,
-    hasUpcomingEpisode: canHaveUpcomingEpisode(status) && Boolean(upcoming),
-  } as const;
+  return { statusLabel: getStatusLabel(status), episodesText, upcoming };
 };

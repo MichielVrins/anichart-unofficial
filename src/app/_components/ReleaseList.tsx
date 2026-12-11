@@ -80,76 +80,98 @@ export function ReleaseList() {
     group.push(release);
     groups.set(key, group);
   }
+  const noReleases = !missingAnime && !scheduled.length && !unscheduled.length;
   const ready = statuses !== null && now !== 0;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-      <div className="mb-8">
+      <div className="mb-4">
         <h1 className="text-2xl font-semibold">Up next</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Watching · All seasons
         </p>
       </div>
 
+      <div
+        className="flex min-h-20 items-start pb-4 sm:min-h-14"
+        role="status"
+        aria-live="polite"
+      >
+        {ready && (refreshing || error || missingAnime > 0) && (
+          <div className="flex w-full items-start gap-3 text-sm text-muted-foreground">
+            <p className="min-w-0 flex-1">
+              {refreshing
+                ? "Updating schedules..."
+                : (error ??
+                  `${missingAnime} anime could not be found on AniList.`)}
+            </p>
+            {error && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={refreshing}
+                onClick={refresh}
+                className="shrink-0 gap-2"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+                  aria-hidden
+                />
+                Retry
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
       {!ready ||
       (refreshing && watching.size > 0 && missingAnime === watching.size) ? (
-        <div
-          aria-label="Loading your schedule"
-          aria-busy="true"
-          className="space-y-6"
-        >
-          {[0, 1, 2].map((item) => (
-            <div
-              key={item}
-              className="flex h-20 animate-pulse gap-4"
-              aria-hidden
-            >
-              <div className="h-[68px] w-12 shrink-0 rounded bg-muted" />
-              <div className="flex-1 space-y-3 py-2">
-                <div className="h-4 w-2/3 rounded bg-muted" />
-                <div className="h-3 w-1/3 rounded bg-muted" />
+        <div aria-label="Loading your schedule" aria-busy="true">
+          <div className="border-b pb-3" aria-hidden>
+            <div className="h-5 w-48 animate-pulse rounded bg-muted" />
+          </div>
+          <div className="divide-y">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="grid min-h-28 grid-cols-[48px_minmax(0,1fr)_40px] items-center gap-3 py-4 sm:grid-cols-[56px_minmax(0,1fr)_160px_40px] sm:gap-5"
+                aria-hidden
+              >
+                <div className="h-[68px] w-12 animate-pulse rounded bg-muted sm:h-20 sm:w-14" />
+                <div className="space-y-3 py-2">
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       ) : (
         <>
-          {(refreshing || error || missingAnime > 0) && (
-            <div className="mb-6 flex flex-wrap items-center gap-3 border-l-2 border-border pl-3 text-sm text-muted-foreground">
-              <p>
-                {refreshing
-                  ? "Updating schedules..."
-                  : error
-                    ? error
-                    : `${missingAnime} anime could not be found on AniList.`}
-              </p>
-              {error && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={refreshing}
-                  onClick={refresh}
-                  className="gap-2"
-                >
-                  <RefreshCw
-                    className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-                    aria-hidden
-                  />
-                  Retry
-                </Button>
-              )}
-            </div>
-          )}
-          {watching.size === 0 ? (
+          {noReleases ? (
             <div className="border-y py-12 text-center">
               <CalendarClock
                 className="mx-auto mb-4 h-7 w-7 text-muted-foreground"
                 aria-hidden
               />
-              <h2 className="text-lg font-medium">No watching anime yet</h2>
+              <h2 className="text-lg font-medium">
+                {watching.size
+                  ? "No upcoming episodes"
+                  : "Your schedule is empty"}
+              </h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+                {watching.size ? (
+                  "The shows you're watching have finished or been cancelled."
+                ) : (
+                  <>
+                    Use the bookmark on a show and choose{" "}
+                    <strong>Watching</strong> to see upcoming episodes here.
+                  </>
+                )}
+              </p>
               <Link
                 href="/"
-                className="mt-4 inline-flex h-10 items-center text-sm font-medium underline underline-offset-4"
+                className="mt-5 inline-flex h-10 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background hover:opacity-90"
               >
                 Browse season chart
               </Link>
@@ -217,7 +239,7 @@ function ReleaseRow({
           ? "Cancelled"
           : "Time to be announced";
   return (
-    <li className="grid grid-cols-[48px_minmax(0,1fr)_28px] items-center gap-x-3 gap-y-1 py-4 sm:grid-cols-[56px_minmax(0,1fr)_160px_28px] sm:gap-x-5">
+    <li className="grid min-h-28 grid-cols-[48px_minmax(0,1fr)_40px] items-center gap-x-3 gap-y-1 py-4 sm:grid-cols-[56px_minmax(0,1fr)_160px_40px] sm:gap-x-5">
       <div className="col-start-1 row-span-2 row-start-1 h-[68px] w-12 overflow-hidden rounded bg-muted sm:h-20 sm:w-14">
         {anime.cover && (
           // Reuse AniList's CDN and covers already cached by the season chart.
@@ -248,7 +270,7 @@ function ReleaseRow({
         </p>
       </div>
       {release && (
-        <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-x-2 self-start text-xs sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:block sm:self-center sm:text-right sm:text-sm">
+        <div className="col-start-2 row-start-2 grid gap-y-1 self-start text-xs tabular-nums sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:self-center sm:text-right sm:text-sm">
           <time
             dateTime={new Date(release.airingAt * 1000).toISOString()}
             title={new Date(release.airingAt * 1000).toLocaleString()}
@@ -260,13 +282,13 @@ function ReleaseRow({
               timeZoneName: "short",
             }).format(release.airingAt * 1000)}
           </time>
-          <span className="text-muted-foreground sm:mt-1 sm:block">
+          <span className="text-muted-foreground">
             {relativeTime(release.airingAt, now)}
           </span>
         </div>
       )}
       <div className="col-start-3 row-span-2 row-start-1 sm:col-start-4">
-        <WatchLabelButton mediaId={anime.id} />
+        <WatchLabelButton mediaId={anime.id} title={anime.title} />
       </div>
     </li>
   );

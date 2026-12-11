@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { BookmarkPlus, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,8 @@ import {
 
 export const WatchLabelButton: React.FC<{
   mediaId: number;
-}> = ({ mediaId }) => {
+  title: string;
+}> = ({ mediaId, title }) => {
   const { status, setStatus } = useWatchStatus(mediaId);
   const config = status ? getStatusConfig(status) : null;
 
@@ -28,20 +29,22 @@ export const WatchLabelButton: React.FC<{
         <button
           type="button"
           aria-label={
-            config ? `Watch label: ${config.label}` : "Add watch label"
+            config
+              ? `${title}, watch label: ${config.label}`
+              : `Add watch label for ${title}`
           }
           title={config ? config.label : "Add watch label"}
           className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold shadow-sm ring-1 ring-black/10 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
             config
-              ? config.badgeClass
-              : "bg-background/80 text-muted-foreground backdrop-blur",
+              ? config.iconClass
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {config ? (
-            <config.icon className="h-4 w-4" aria-hidden />
+            <config.icon className="h-5 w-5" aria-hidden />
           ) : (
-            <Plus className="h-4 w-4" aria-hidden />
+            <BookmarkPlus className="h-[19px] w-[19px]" aria-hidden />
           )}
         </button>
       </DropdownMenuTrigger>
@@ -51,7 +54,7 @@ export const WatchLabelButton: React.FC<{
         {WATCH_STATUSES.map((option) => (
           <DropdownMenuItem
             key={option.value}
-            onClick={() => setStatus(option.value)}
+            onSelect={() => setStatus(option.value)}
             className="gap-2"
           >
             <option.icon
@@ -60,7 +63,7 @@ export const WatchLabelButton: React.FC<{
             />
             <span>{option.label}</span>
             {status === option.value ? (
-              <span className="ml-auto text-xs text-muted-foreground">•</span>
+              <Check size={15} className="ml-auto" aria-label="Selected" />
             ) : null}
           </DropdownMenuItem>
         ))}
@@ -68,7 +71,7 @@ export const WatchLabelButton: React.FC<{
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => setStatus(null)}
+              onSelect={() => setStatus(null)}
               className="text-muted-foreground"
             >
               Remove label

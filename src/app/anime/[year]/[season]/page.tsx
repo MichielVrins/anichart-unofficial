@@ -32,11 +32,7 @@ export default async function SeasonAnime({ params }: SeasonPageProps) {
 
   return (
     <SeasonView year={yearParam} season={season}>
-      <main className="flex min-h-screen flex-col items-center justify-center">
-        <div className="flex flex-col items-center justify-center gap-12 sm:px-4 sm:py-8">
-          <AsyncAnimeList year={year} season={season} />
-        </div>
-      </main>
+      <AsyncAnimeList year={year} season={season} />
     </SeasonView>
   );
 }

@@ -20,6 +20,7 @@ export function SeasonView({
   const [selection, setSelection] = useOptimistic({ year, season });
 
   const navigate = (nextSelection: Selection) => {
+    window.scrollTo({ top: 0 });
     startTransition(() => {
       setSelection(nextSelection);
       router.push(
