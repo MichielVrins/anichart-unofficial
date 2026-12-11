@@ -122,8 +122,9 @@ drop out locally, and the visible schedule refreshes every minute and on return
 after inactivity, fetching only stale or missing IDs. Shows without a future time
 remain under Awaiting schedule. Homepage countdown behavior is unchanged.
 
-Header actions move into a Radix menu when the header container becomes too narrow.
-CSS container queries handle this without a hydration-time layout measurement.
+Use the bookmark on a chart entry or open its details to set a watch label.
+Search (shortcut `/`) matches titles and studios in the selected season. Genre,
+airing status, watch label, and sorting are applied locally to that season.
 
 ## Data and attribution
 

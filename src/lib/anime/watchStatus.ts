@@ -26,8 +26,6 @@ export type WatchStatusConfig = {
   label: string;
   /** Icon shown on the corner badge and in the menu. */
   icon: LucideIcon;
-  /** Tailwind classes for the filled badge (background + text). */
-  badgeClass: string;
   /** Tailwind class for the colored icon in the menu. */
   iconClass: string;
 };
@@ -38,35 +36,30 @@ export const WATCH_STATUSES: WatchStatusConfig[] = [
     value: "watching",
     label: "Watching",
     icon: Eye,
-    badgeClass: "bg-emerald-500 text-white",
     iconClass: "text-emerald-500",
   },
   {
     value: "considering",
     label: "Considering",
     icon: CircleHelp,
-    badgeClass: "bg-amber-500 text-white",
     iconClass: "text-amber-500",
   },
   {
     value: "planning",
     label: "Plan to watch",
     icon: Clock,
-    badgeClass: "bg-sky-500 text-white",
     iconClass: "text-sky-500",
   },
   {
     value: "completed",
     label: "Completed",
     icon: Check,
-    badgeClass: "bg-violet-500 text-white",
     iconClass: "text-violet-500",
   },
   {
     value: "dropped",
     label: "Dropped",
     icon: X,
-    badgeClass: "bg-rose-500 text-white",
     iconClass: "text-rose-500",
   },
 ];
